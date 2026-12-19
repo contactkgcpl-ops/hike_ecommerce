@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Builds
+dist/
+build/
+*.tsbuildinfo
+
+# Env files
+.env
+.env.local
+.env.*.local
+apps/*/.env
+apps/*/.env.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Testing / Coverage
+coverage/
+
+# Temporary uploads (if any)
+tmp/
+uploads/
+docs/
+# Local isolated dev PostgreSQL cluster
+.pgdata/
+.pg.log
+.pgpass.tmp
