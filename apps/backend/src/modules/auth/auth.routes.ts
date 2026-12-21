@@ -21,15 +21,20 @@ import { logAdminActivity } from '../activity/activity.service';
 
 export const authRouter = Router();
 
-function setAuthCookies(res: Response, accessToken: string, refreshToken: string) {
+function getCookieBaseOptions() {
   const isProd = env.NODE_ENV === 'production' || env.COOKIE_SECURE;
-  const baseOptions = {
+  const sameSite: 'lax' | 'none' = isProd ? (env.COOKIE_DOMAIN ? 'lax' : 'none') : 'lax';
+  return {
     httpOnly: true,
     secure: isProd,
-    sameSite: (isProd ? 'strict' : 'lax') as 'strict' | 'lax',
+    sameSite,
     path: '/',
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };
+}
+
+function setAuthCookies(res: Response, accessToken: string, refreshToken: string) {
+  const baseOptions = getCookieBaseOptions();
 
   res.cookie(ACCESS_COOKIE_NAME, accessToken, {
     ...baseOptions,
@@ -42,11 +47,7 @@ function setAuthCookies(res: Response, accessToken: string, refreshToken: string
 }
 
 function clearAuthCookies(res: Response) {
-  const options = {
-    httpOnly: true,
-    path: '/',
-    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
-  };
+  const options = getCookieBaseOptions();
   res.clearCookie(ACCESS_COOKIE_NAME, options);
   res.clearCookie(REFRESH_COOKIE_NAME, options);
 }

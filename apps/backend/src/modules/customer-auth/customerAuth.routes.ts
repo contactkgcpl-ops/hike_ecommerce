@@ -24,15 +24,20 @@ import { getDurationMs } from '../../utils/jwt';
 
 export const customerRouter = Router();
 
-function setCustomerCookies(res: Response, accessToken: string, refreshToken: string) {
+function getCustomerCookieBaseOptions() {
   const isProd = env.NODE_ENV === 'production' || env.COOKIE_SECURE;
-  const baseOptions = {
+  const sameSite: 'lax' | 'none' = isProd ? (env.COOKIE_DOMAIN ? 'lax' : 'none') : 'lax';
+  return {
     httpOnly: true,
     secure: isProd,
-    sameSite: (isProd ? 'strict' : 'lax') as 'strict' | 'lax',
+    sameSite,
     path: '/',
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };
+}
+
+function setCustomerCookies(res: Response, accessToken: string, refreshToken: string) {
+  const baseOptions = getCustomerCookieBaseOptions();
 
   res.cookie(CUSTOMER_ACCESS_COOKIE, accessToken, {
     ...baseOptions,
@@ -45,11 +50,7 @@ function setCustomerCookies(res: Response, accessToken: string, refreshToken: st
 }
 
 function clearCustomerCookies(res: Response) {
-  const options = {
-    httpOnly: true,
-    path: '/',
-    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
-  };
+  const options = getCustomerCookieBaseOptions();
   res.clearCookie(CUSTOMER_ACCESS_COOKIE, options);
   res.clearCookie(CUSTOMER_REFRESH_COOKIE, options);
 }
