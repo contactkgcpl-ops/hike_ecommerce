@@ -34,11 +34,13 @@ export function AdminOrderDetailPage() {
   }, [order]);
 
   const statusMutation = useMutation({
-    mutationFn: async () =>
-      api.patch(`/admin/orders/${id}/status`, { status: newStatus, note: statusNote || undefined }),
+    mutationFn: async (overrideStatus?: OrderStatus) =>
+      api.patch(`/admin/orders/${id}/status`, { status: overrideStatus || newStatus, note: statusNote || undefined }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-order', id] });
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard-charts'] });
       setStatusNote('');
       toast.success('Order status updated');
     },
@@ -96,6 +98,52 @@ export function AdminOrderDetailPage() {
         <h2 className="text-2xl font-bold">{settings?.storeName || 'Hike Essentials'} — Order Receipt</h2>
         <p className="text-sm">Order: {order.orderNumber} | Date: {formatDateTime(order.createdAt)}</p>
       </div>
+
+      {/* Order Status Stepper (Pending → Confirmed → Dispatched → Delivered) */}
+      {order.status !== 'CANCELLED' && (
+        <Card className="p-4 sm:p-5 no-print">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(
+              [
+                { key: 'PENDING', label: '1. Pending' },
+                { key: 'CONFIRMED', label: '2. Confirmed' },
+                { key: 'DISPATCHED', label: '3. Dispatched' },
+                { key: 'COMPLETED', label: '4. Delivered' },
+              ] as Array<{ key: OrderStatus; label: string }>
+            ).map((step, idx) => {
+              const rankMap: Record<OrderStatus, number> = {
+                PENDING: 0,
+                CONFIRMED: 1,
+                PROCESSING: 1,
+                READY_FOR_DISPATCH: 1,
+                DISPATCHED: 2,
+                COMPLETED: 3,
+                CANCELLED: -1,
+              };
+              const currentRank = rankMap[order.status] ?? 0;
+              const isDone = idx <= currentRank;
+              const isCurrent = idx === currentRank;
+              return (
+                <button
+                  key={step.key}
+                  type="button"
+                  disabled={statusMutation.isPending || isCurrent}
+                  onClick={() => statusMutation.mutate(step.key)}
+                  className={`px-3 py-2.5 text-xs font-semibold border transition-colors text-left sm:text-center disabled:cursor-default ${
+                    isCurrent
+                      ? 'bg-brand-800 text-white border-brand-800'
+                      : isDone
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-brand-400'
+                  }`}
+                >
+                  {step.label}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
@@ -199,7 +247,7 @@ export function AdminOrderDetailPage() {
               <Label>Status Note (Optional)</Label>
               <Textarea rows={2} value={statusNote} onChange={(e) => setStatusNote(e.target.value)} placeholder="e.g. Dispatched via DTDC..." />
             </div>
-            <Button className="w-full" onClick={() => statusMutation.mutate()} disabled={statusMutation.isPending}>
+            <Button className="w-full" onClick={() => statusMutation.mutate(newStatus)} disabled={statusMutation.isPending}>
               {statusMutation.isPending ? 'Updating...' : 'Update Status'}
             </Button>
           </Card>

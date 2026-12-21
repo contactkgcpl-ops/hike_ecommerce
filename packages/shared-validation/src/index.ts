@@ -119,9 +119,10 @@ export const createProductSchema = z
     sku: z
       .string()
       .trim()
-      .min(2, 'SKU is required')
       .max(100)
-      .regex(/^[A-Za-z0-9._-]+$/, 'SKU may contain letters, numbers, dashes, dots, and underscores'),
+      .regex(/^[A-Za-z0-9._-]+$/, 'SKU may contain letters, numbers, dashes, dots, and underscores')
+      .optional()
+      .or(z.literal('')),
     categoryId: z.string().uuid('Select a valid category'),
     supplierId: z.string().uuid().optional().nullable(),
     shortDescription: z.string().trim().max(500).optional().nullable(),

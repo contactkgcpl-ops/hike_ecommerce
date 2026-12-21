@@ -54,7 +54,7 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   PROCESSING: 'Processing',
   READY_FOR_DISPATCH: 'Ready for Dispatch',
   DISPATCHED: 'Dispatched',
-  COMPLETED: 'Completed',
+  COMPLETED: 'Delivered',
   CANCELLED: 'Cancelled',
 };
 

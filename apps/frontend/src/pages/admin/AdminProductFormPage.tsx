@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Upload, Star, ArrowUp, ArrowDown, Trash2, Plus } from 'lucide-react';
+import { ArrowLeft, Upload, Star, ArrowUp, ArrowDown, Trash2, Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { slugifyClient } from '@/lib/utils';
@@ -48,6 +48,7 @@ export function AdminProductFormPage() {
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [sku, setSku] = useState('');
+  const [skuTouched, setSkuTouched] = useState(false);
   const [categoryId, setCategoryId] = useState('');
   const [shortDescription, setShortDescription] = useState('');
   const [fullDescription, setFullDescription] = useState('');
@@ -78,12 +79,26 @@ export function AdminProductFormPage() {
     queryFn: async () => (await api.get<ApiResponse<ProductDTO>>(`/admin/products/${id}`)).data.data,
   });
 
+  const { data: nextSkuData, refetch: refetchNextSku, isFetching: isFetchingSku } = useQuery({
+    queryKey: ['admin-next-sku'],
+    enabled: !isEdit,
+    staleTime: 0,
+    queryFn: async () => (await api.get<ApiResponse<{ sku: string }>>('/admin/products/next-sku')).data.data.sku,
+  });
+
+  useEffect(() => {
+    if (!isEdit && !skuTouched && nextSkuData) {
+      setSku(nextSkuData);
+    }
+  }, [isEdit, skuTouched, nextSkuData]);
+
   useEffect(() => {
     if (existing) {
       setName(existing.name);
       setSlug(existing.slug);
       setSlugTouched(true);
       setSku(existing.sku);
+      setSkuTouched(true);
       setCategoryId(existing.categoryId);
       setShortDescription(existing.shortDescription || '');
       setFullDescription(existing.fullDescription || '');
@@ -115,6 +130,12 @@ export function AdminProductFormPage() {
   const handleNameChange = (val: string) => {
     setName(val);
     if (!slugTouched) setSlug(slugifyClient(val));
+  };
+
+  const handleRegenerateSku = async () => {
+    setSkuTouched(false);
+    const { data } = await refetchNextSku();
+    if (data) setSku(data);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -209,6 +230,7 @@ export function AdminProductFormPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-next-sku'] });
       toast.success(isEdit ? 'Product updated successfully' : 'Product created successfully');
       navigate('/admin/products');
     },
@@ -263,8 +285,28 @@ export function AdminProductFormPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>SKU *</Label>
-                <Input required value={sku} onChange={(e) => setSku(e.target.value)} placeholder="SP-TUR-500" />
+                <Label>SKU (Auto-generated)</Label>
+                <div className="flex gap-1.5">
+                  <Input
+                    value={sku}
+                    onChange={(e) => { setSku(e.target.value.toUpperCase()); setSkuTouched(true); }}
+                    placeholder="HK-00001 (auto-generated if blank)"
+                    className="font-mono"
+                  />
+                  {!isEdit && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      title="Fetch next sequential SKU"
+                      disabled={isFetchingSku}
+                      onClick={handleRegenerateSku}
+                      className="shrink-0"
+                    >
+                      <RefreshCw className={`h-4 w-4 ${isFetchingSku ? 'animate-spin' : ''}`} />
+                    </Button>
+                  )}
+                </div>
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label>Short Description</Label>

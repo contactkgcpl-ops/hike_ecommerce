@@ -98,7 +98,34 @@ function buildOrderBy(sort?: ProductListFilters['sort']): Prisma.ProductOrderByW
   }
 }
 
+async function getNextSequentialSku(): Promise<string> {
+  const existing = await prisma.product.findMany({
+    where: { sku: { startsWith: 'HK-' } },
+    select: { sku: true },
+  });
+
+  let maxNum = 0;
+  for (const row of existing) {
+    const match = /^HK-(\d+)$/.exec(row.sku);
+    if (match) {
+      const n = Number.parseInt(match[1], 10);
+      if (Number.isFinite(n) && n > maxNum) maxNum = n;
+    }
+  }
+
+  for (let offset = 1; offset <= 50; offset++) {
+    const candidate = `HK-${String(maxNum + offset).padStart(5, '0')}`;
+    const dup = await prisma.product.findUnique({ where: { sku: candidate }, select: { id: true } });
+    if (!dup) return candidate;
+  }
+
+  return `HK-${Date.now().toString().slice(-6)}`;
+}
+
 export const productsService = {
+  async getNextSku(): Promise<string> {
+    return getNextSequentialSku();
+  },
   async listPublic(filters: ProductListFilters) {
     const where: Prisma.ProductWhereInput = {
       deletedAt: null,
@@ -223,12 +250,14 @@ export const productsService = {
     if (!category) throw new BadRequestError('Selected category does not exist');
 
     const slug = input.slug ? slugify(input.slug) : slugify(input.name);
+    const requestedSku = input.sku ? input.sku.trim().toUpperCase() : '';
+    const sku = requestedSku || (await getNextSequentialSku());
     const [slugExists, skuExists] = await Promise.all([
       prisma.product.findUnique({ where: { slug } }),
-      prisma.product.findUnique({ where: { sku: input.sku } }),
+      prisma.product.findUnique({ where: { sku } }),
     ]);
     if (slugExists) throw new ConflictError(`Slug "${slug}" is already in use`);
-    if (skuExists) throw new ConflictError(`SKU "${input.sku}" already exists`);
+    if (skuExists) throw new ConflictError(`SKU "${sku}" already exists`);
 
     const normalizedImages = input.images.map((img, idx) => ({
       cloudinaryPublicId: img.cloudinaryPublicId,
@@ -245,7 +274,7 @@ export const productsService = {
       data: {
         name: input.name,
         slug,
-        sku: input.sku,
+        sku,
         categoryId: input.categoryId,
         supplierId: input.supplierId ?? null,
         shortDescription: input.shortDescription ?? null,

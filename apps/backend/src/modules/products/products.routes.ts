@@ -45,6 +45,15 @@ adminProductsRouter.get(
 );
 
 adminProductsRouter.get(
+  '/next-sku',
+  requirePermission('products:read'),
+  asyncHandler(async (_req, res) => {
+    const sku = await productsService.getNextSku();
+    sendSuccess(res, { sku });
+  }),
+);
+
+adminProductsRouter.get(
   '/:id',
   requirePermission('products:read'),
   validate({ params: z.object({ id: uuidSchema }) }),
