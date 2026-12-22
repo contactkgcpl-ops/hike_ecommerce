@@ -80,7 +80,7 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* 1. Pure Image Hero Banner Slider (No overlay text or buttons, side margins matched) */}
+      {/* 1. Hero Banner Slider (Centered Title & Subtitle overlay, side margins matched) */}
       {currentHero && (
         <section className="w-full px-[15px] lg:px-[85px] pt-4 pb-2 bg-white">
           <div
@@ -88,12 +88,26 @@ export function HomePage() {
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
           >
-            <Link to={currentHero.ctaLink || '/products'} className="block w-full h-full">
+            <Link to={currentHero.ctaLink || '/products'} className="block relative w-full h-full">
               <img
                 src={currentHero.imageUrl}
                 alt={currentHero.title}
-                className="w-full h-full object-cover object-center transition-transform duration-500"
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
               />
+              {(currentHero.title?.trim() || currentHero.subtitle?.trim()) && (
+                <div className="pointer-events-none absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-center px-12 sm:px-16">
+                  {currentHero.title?.trim() && (
+                    <h1 className="font-display font-bold text-white text-xl sm:text-3xl lg:text-5xl leading-tight tracking-tight drop-shadow-md max-w-3xl">
+                      {currentHero.title}
+                    </h1>
+                  )}
+                  {currentHero.subtitle?.trim() && (
+                    <p className="mt-2 sm:mt-3 text-white/95 text-xs sm:text-base lg:text-lg leading-relaxed drop-shadow max-w-2xl">
+                      {currentHero.subtitle}
+                    </p>
+                  )}
+                </div>
+              )}
             </Link>
 
             {heroBanners.length > 1 && (

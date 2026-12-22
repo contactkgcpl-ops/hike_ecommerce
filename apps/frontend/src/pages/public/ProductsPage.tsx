@@ -1,6 +1,6 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Search, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
 import { usePublicSettings } from '@/hooks/useQueries';
 import type { ApiResponse, CategoryDTO, ProductDTO } from '@hike/shared-types';
@@ -9,7 +9,6 @@ import { Input, Select, Spinner } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 
 export function ProductsPage() {
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { data: settings } = usePublicSettings();
   const currency = settings?.currencySymbol || '₹';
@@ -48,28 +47,18 @@ export function ProductsPage() {
 
   return (
     <div className="w-full px-[15px] lg:px-[85px] py-8 sm:py-10">
-      {/* Back button & Breadcrumb */}
-      <div className="flex items-center gap-3 mb-5 flex-wrap">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => navigate('/')}
-          className="h-9 px-3 border-slate-300"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Home
-        </Button>
-        <nav className="text-xs sm:text-sm text-slate-500 flex items-center gap-2">
-          <Link to="/" className="hover:text-brand-700">Home</Link>
-          <span>/</span>
-          <span className="text-slate-900 font-medium">
-            {category
-              ? categories.find((c) => c.slug === category)?.name || 'Products'
-              : sort === 'popular'
-                ? 'Best Sellers'
-                : 'Product Catalog'}
-          </span>
-        </nav>
-      </div>
+      {/* Breadcrumb */}
+      <nav className="text-xs sm:text-sm text-slate-500 flex items-center gap-2 mb-5">
+        <Link to="/" className="hover:text-brand-700">Home</Link>
+        <span>/</span>
+        <span className="text-slate-900 font-medium">
+          {category
+            ? categories.find((c) => c.slug === category)?.name || 'Products'
+            : sort === 'popular'
+              ? 'Best Sellers'
+              : 'Product Catalog'}
+        </span>
+      </nav>
 
       {/* Title + Inline Filters Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-200">

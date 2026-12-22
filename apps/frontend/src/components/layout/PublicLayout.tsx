@@ -348,51 +348,90 @@ export function PublicLayout() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold bg-[#25D366] text-white px-3.5 py-2 hover:bg-[#1fb858] transition-colors"
+              className="group inline-flex items-center gap-2 text-sm font-semibold bg-[#25D366] text-white px-4 py-2.5 hover:bg-[#1fb858] hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 transition-all duration-200"
             >
-              <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
+              <MessageCircle className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+              Chat on WhatsApp
             </a>
           </div>
 
           <div>
-            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">Shop</h4>
+            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4 pb-2 border-b border-brand-600/70 w-fit">
+              Shop
+            </h4>
             <ul className="space-y-2.5 text-[15px] text-brand-100">
-              <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
-              <li><Link to="/products" className="hover:text-white transition-colors">All Products</Link></li>
-              <li><Link to="/products?sort=popular" className="hover:text-white transition-colors">Best Sellers</Link></li>
-              <li><Link to="/products?sort=newest" className="hover:text-white transition-colors">Latest Arrivals</Link></li>
+              {[
+                { to: '/', label: 'Home' },
+                { to: '/products', label: 'All Products' },
+                { to: '/products?sort=popular', label: 'Best Sellers' },
+                { to: '/products?sort=newest', label: 'Latest Arrivals' },
+              ].map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="group relative inline-flex items-center text-brand-100 hover:text-white hover:translate-x-1.5 transition-all duration-200 after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[1px] after:w-0 after:bg-brand-200 hover:after:w-full after:transition-all after:duration-200"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">My Account</h4>
+            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4 pb-2 border-b border-brand-600/70 w-fit">
+              My Account
+            </h4>
             <ul className="space-y-2.5 text-[15px] text-brand-100">
-              <li><Link to="/account" className="hover:text-white transition-colors">Account Dashboard</Link></li>
-              <li><Link to="/account/orders" className="hover:text-white transition-colors">My Orders</Link></li>
-              <li><Link to="/account/addresses" className="hover:text-white transition-colors">Saved Addresses</Link></li>
-              <li><Link to="/cart" className="hover:text-white transition-colors">My Cart</Link></li>
-              <li><Link to="/login" className="hover:text-white transition-colors">Customer Login</Link></li>
+              {[
+                { to: '/account', label: 'Account Dashboard' },
+                { to: '/account/orders', label: 'My Orders' },
+                { to: '/account/addresses', label: 'Saved Addresses' },
+                { to: '/cart', label: 'My Cart' },
+                { to: '/login', label: 'Customer Login' },
+              ].map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="group relative inline-flex items-center text-brand-100 hover:text-white hover:translate-x-1.5 transition-all duration-200 after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[1px] after:w-0 after:bg-brand-200 hover:after:w-full after:transition-all after:duration-200"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contact</h4>
+            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4 pb-2 border-b border-brand-600/70 w-fit">
+              Contact
+            </h4>
             <ul className="space-y-3 text-[15px] text-brand-100">
               {settings?.contactPhone && (
-                <li className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-brand-200" />
-                  <a href={`tel:${settings.contactPhone}`} className="hover:text-white">{settings.contactPhone}</a>
+                <li className="group flex items-center gap-2.5 transition-transform duration-200 hover:translate-x-1">
+                  <Phone className="h-4 w-4 shrink-0 text-brand-200 transition-all duration-200 group-hover:text-white group-hover:scale-110" />
+                  <a
+                    href={`tel:${settings.contactPhone}`}
+                    className="relative hover:text-white transition-colors duration-200 after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[1px] after:w-0 after:bg-brand-200 group-hover:after:w-full after:transition-all after:duration-200"
+                  >
+                    {settings.contactPhone}
+                  </a>
                 </li>
               )}
               {settings?.contactEmail && (
-                <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-brand-200" />
-                  <a href={`mailto:${settings.contactEmail}`} className="hover:text-white">{settings.contactEmail}</a>
+                <li className="group flex items-center gap-2.5 transition-transform duration-200 hover:translate-x-1">
+                  <Mail className="h-4 w-4 shrink-0 text-brand-200 transition-all duration-200 group-hover:text-white group-hover:scale-110" />
+                  <a
+                    href={`mailto:${settings.contactEmail}`}
+                    className="relative hover:text-white transition-colors duration-200 after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[1px] after:w-0 after:bg-brand-200 group-hover:after:w-full after:transition-all after:duration-200"
+                  >
+                    {settings.contactEmail}
+                  </a>
                 </li>
               )}
               {settings?.address && (
-                <li className="flex items-start gap-2.5">
-                  <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-brand-200" />
+                <li className="group flex items-start gap-2.5 transition-colors duration-200 hover:text-white">
+                  <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-brand-200 transition-all duration-200 group-hover:text-white group-hover:scale-110" />
                   <span>{settings.address}</span>
                 </li>
               )}
@@ -402,7 +441,12 @@ export function PublicLayout() {
 
         <div className="border-t border-brand-700 py-4 px-4 text-center text-xs text-brand-200">
           © {new Date().getFullYear()} {settings?.storeName || 'Hike Essentials'}. All rights reserved. ·{' '}
-          <Link to="/admin/login" className="hover:text-white">Admin Portal</Link>
+          <Link
+            to="/admin/login"
+            className="hover:text-white underline-offset-4 hover:underline transition-colors duration-200"
+          >
+            Admin Portal
+          </Link>
         </div>
       </footer>
     </div>
