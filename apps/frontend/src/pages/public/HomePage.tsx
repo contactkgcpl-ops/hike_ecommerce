@@ -95,14 +95,20 @@ export function HomePage() {
                 className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
               />
               {(currentHero.title?.trim() || currentHero.subtitle?.trim()) && (
-                <div className="pointer-events-none absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-center px-12 sm:px-16">
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-12 sm:px-16">
                   {currentHero.title?.trim() && (
-                    <h1 className="font-display font-bold text-white text-xl sm:text-3xl lg:text-5xl leading-tight tracking-tight drop-shadow-md max-w-3xl">
+                    <h1
+                      className="font-display font-bold text-xl sm:text-3xl lg:text-5xl leading-tight tracking-tight drop-shadow-md max-w-3xl"
+                      style={{ color: currentHero.textColor || '#FFFFFF' }}
+                    >
                       {currentHero.title}
                     </h1>
                   )}
                   {currentHero.subtitle?.trim() && (
-                    <p className="mt-2 sm:mt-3 text-white/95 text-xs sm:text-base lg:text-lg leading-relaxed drop-shadow max-w-2xl">
+                    <p
+                      className="mt-2 sm:mt-3 text-xs sm:text-base lg:text-lg leading-relaxed drop-shadow max-w-2xl"
+                      style={{ color: currentHero.textColor || '#FFFFFF' }}
+                    >
                       {currentHero.subtitle}
                     </p>
                   )}

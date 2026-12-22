@@ -145,6 +145,7 @@ export interface BannerDTO {
   id: string;
   title: string;
   subtitle: string | null;
+  textColor: string;
   badgeText: string | null;
   ctaText: string | null;
   ctaLink: string | null;

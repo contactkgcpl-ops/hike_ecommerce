@@ -226,6 +226,11 @@ export const reorderProductImagesSchema = z.object({
 export const createBannerSchema = z.object({
   title: z.string().trim().min(2).max(160),
   subtitle: z.string().trim().max(320).optional().nullable(),
+  textColor: z
+    .string()
+    .trim()
+    .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Enter a valid hex color (e.g. #FFFFFF)')
+    .default('#FFFFFF'),
   badgeText: z.string().trim().max(60).optional().nullable(),
   ctaText: z.string().trim().max(60).optional().nullable(),
   ctaLink: z.string().trim().max(255).optional().nullable(),

@@ -342,6 +342,7 @@ model Banner {
   id            String          @id @default(uuid()) @db.Uuid
   title         String          @db.VarChar(160)
   subtitle      String?         @db.VarChar(320)
+  textColor     String          @default("#FFFFFF") @map("text_color") @db.VarChar(20)
   badgeText     String?         @map("badge_text") @db.VarChar(60)
   ctaText       String?         @map("cta_text") @db.VarChar(60)
   ctaLink       String?         @map("cta_link") @db.VarChar(255)
