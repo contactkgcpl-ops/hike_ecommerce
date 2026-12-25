@@ -8,6 +8,7 @@ import { mediaService } from '../media/media.service';
 
 const productInclude = {
   category: { select: { id: true, name: true, slug: true } },
+  brand: { select: { id: true, name: true, slug: true, logoUrl: true } },
   images: { orderBy: [{ isPrimary: 'desc' as const }, { displayOrder: 'asc' as const }] },
   specifications: { orderBy: { displayOrder: 'asc' as const } },
 } satisfies Prisma.ProductInclude;
@@ -27,6 +28,8 @@ function mapProduct(p: ProductWithRelations, isAdmin = false): ProductDTO {
     supplierId: isAdmin ? p.supplierId : undefined,
     categoryId: p.categoryId,
     category: p.category,
+    brandId: p.brandId,
+    brand: p.brand,
     name: p.name,
     slug: p.slug,
     sku: p.sku,
@@ -75,6 +78,8 @@ export interface ProductListFilters {
   search?: string;
   category?: string;
   categoryId?: string;
+  brand?: string;
+  brandId?: string;
   featured?: boolean;
   popular?: boolean;
   status?: ProductStatus;
@@ -137,6 +142,10 @@ export const productsService = {
     if (filters.featured !== undefined) where.isFeatured = filters.featured;
     if (filters.popular !== undefined) where.isPopular = filters.popular;
     if (filters.categoryId) where.categoryId = filters.categoryId;
+    if (filters.brandId) where.brandId = filters.brandId;
+    if (filters.brand) {
+      where.brand = { slug: filters.brand, isActive: true, deletedAt: null };
+    }
     if (filters.category) {
       where.category = {
         isActive: true,
@@ -208,6 +217,8 @@ export const productsService = {
   async listAdmin(filters: ProductListFilters) {
     const where: Prisma.ProductWhereInput = { deletedAt: null };
     if (filters.categoryId) where.categoryId = filters.categoryId;
+    if (filters.brandId) where.brandId = filters.brandId;
+    if (filters.brand) where.brand = { slug: filters.brand, deletedAt: null };
     if (filters.status) where.status = filters.status;
     if (filters.isActive !== undefined) where.isActive = filters.isActive;
     if (filters.search) {
@@ -276,6 +287,7 @@ export const productsService = {
         slug,
         sku,
         categoryId: input.categoryId,
+        brandId: input.brandId || null,
         supplierId: input.supplierId ?? null,
         shortDescription: input.shortDescription ?? null,
         fullDescription: input.fullDescription ?? null,
@@ -383,6 +395,7 @@ export const productsService = {
           ...(slug ? { slug } : {}),
           ...(input.sku !== undefined ? { sku: input.sku } : {}),
           ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+          ...(input.brandId !== undefined ? { brandId: input.brandId || null } : {}),
           ...(input.supplierId !== undefined ? { supplierId: input.supplierId } : {}),
           ...(input.shortDescription !== undefined ? { shortDescription: input.shortDescription } : {}),
           ...(input.fullDescription !== undefined ? { fullDescription: input.fullDescription } : {}),

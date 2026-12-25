@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { HomePage } from '@/pages/public/HomePage';
+import { BrandsPage } from '@/pages/public/BrandsPage';
 import { ProductsPage } from '@/pages/public/ProductsPage';
 import { ProductDetailsPage } from '@/pages/public/ProductDetailsPage';
 import { CartPage } from '@/pages/public/CartPage';
@@ -36,6 +37,7 @@ import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminProductsPage } from '@/pages/admin/AdminProductsPage';
 import { AdminProductFormPage } from '@/pages/admin/AdminProductFormPage';
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage';
+import { AdminBrandsPage } from '@/pages/admin/AdminBrandsPage';
 import { AdminOrdersPage } from '@/pages/admin/AdminOrdersPage';
 import { AdminOrderDetailPage } from '@/pages/admin/AdminOrderDetailPage';
 import { AdminCustomersPage } from '@/pages/admin/AdminCustomersPage';
@@ -61,6 +63,7 @@ export function App() {
           {/* Public Storefront */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/brands" element={<BrandsPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:slug" element={<ProductDetailsPage />} />
             <Route path="/cart" element={<CartPage />} />
@@ -96,6 +99,7 @@ export function App() {
             <Route path="products/new" element={<AdminProductFormPage />} />
             <Route path="products/:id/edit" element={<AdminProductFormPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="brands" element={<AdminBrandsPage />} />
             <Route path="orders" element={<AdminOrdersPage />} />
             <Route path="orders/:id" element={<AdminOrderDetailPage />} />
             <Route path="customers" element={<AdminCustomersPage />} />

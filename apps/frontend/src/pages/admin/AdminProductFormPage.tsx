@@ -5,7 +5,7 @@ import { ArrowLeft, Upload, Star, ArrowUp, ArrowDown, Trash2, Plus, RefreshCw } 
 import { toast } from 'sonner';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { slugifyClient } from '@/lib/utils';
-import type { ApiResponse, CategoryDTO, MediaAssetDTO, ProductDTO } from '@hike/shared-types';
+import type { ApiResponse, BrandDTO, CategoryDTO, MediaAssetDTO, ProductDTO } from '@hike/shared-types';
 import { Button } from '@/components/ui/button';
 import { Card, Input, Label, Select, Spinner, Textarea } from '@/components/ui/primitives';
 
@@ -50,6 +50,7 @@ export function AdminProductFormPage() {
   const [sku, setSku] = useState('');
   const [skuTouched, setSkuTouched] = useState(false);
   const [categoryId, setCategoryId] = useState('');
+  const [brandId, setBrandId] = useState('');
   const [shortDescription, setShortDescription] = useState('');
   const [fullDescription, setFullDescription] = useState('');
   const [price, setPrice] = useState('');
@@ -71,6 +72,11 @@ export function AdminProductFormPage() {
   const { data: categories = [] } = useQuery({
     queryKey: ['admin-categories'],
     queryFn: async () => (await api.get<ApiResponse<CategoryDTO[]>>('/admin/categories')).data.data,
+  });
+
+  const { data: brands = [] } = useQuery({
+    queryKey: ['admin-brands'],
+    queryFn: async () => (await api.get<ApiResponse<BrandDTO[]>>('/admin/brands')).data.data,
   });
 
   const { data: existing, isLoading } = useQuery({
@@ -100,6 +106,7 @@ export function AdminProductFormPage() {
       setSku(existing.sku);
       setSkuTouched(true);
       setCategoryId(existing.categoryId);
+      setBrandId(existing.brandId || '');
       setShortDescription(existing.shortDescription || '');
       setFullDescription(existing.fullDescription || '');
       setPrice(String(existing.price));
@@ -203,6 +210,7 @@ export function AdminProductFormPage() {
         slug: slug || slugifyClient(name),
         sku,
         categoryId,
+        brandId: brandId || null,
         shortDescription: shortDescription || null,
         fullDescription: fullDescription || null,
         price: Number(price),
@@ -420,6 +428,15 @@ export function AdminProductFormPage() {
                 <option value="">Select category...</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Brand (Optional)</Label>
+              <Select value={brandId} onChange={(e) => setBrandId(e.target.value)}>
+                <option value="">No Brand</option>
+                {brands.map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
               </Select>
             </div>

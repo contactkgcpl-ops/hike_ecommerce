@@ -94,6 +94,22 @@ export const createCategorySchema = z.object({
 export const updateCategorySchema = createCategorySchema.partial();
 
 // =============================================================================
+// BRANDS
+// =============================================================================
+
+export const createBrandSchema = z.object({
+  name: z.string().trim().min(2, 'Brand name is required').max(150),
+  slug: slugSchema.optional(),
+  description: z.string().trim().max(1000).optional().nullable(),
+  logoUrl: z.string().trim().url('Must be a valid URL').optional().nullable().or(z.literal('')),
+  logoPublicId: z.string().trim().max(255).optional().nullable(),
+  displayOrder: z.coerce.number().int().min(0).default(0),
+  isActive: z.boolean().default(true),
+});
+
+export const updateBrandSchema = createBrandSchema.partial();
+
+// =============================================================================
 // PRODUCTS
 // =============================================================================
 
@@ -124,6 +140,7 @@ export const createProductSchema = z
       .optional()
       .or(z.literal('')),
     categoryId: z.string().uuid('Select a valid category'),
+    brandId: z.string().uuid('Select a valid brand').optional().nullable().or(z.literal('')),
     supplierId: z.string().uuid().optional().nullable(),
     shortDescription: z.string().trim().max(500).optional().nullable(),
     fullDescription: z.string().trim().max(10000).optional().nullable(),
@@ -167,6 +184,7 @@ export const updateProductSchema = z.object({
     .regex(/^[A-Za-z0-9._-]+$/)
     .optional(),
   categoryId: z.string().uuid().optional(),
+  brandId: z.string().uuid().optional().nullable().or(z.literal('')),
   supplierId: z.string().uuid().optional().nullable(),
   shortDescription: z.string().trim().max(500).optional().nullable(),
   fullDescription: z.string().trim().max(10000).optional().nullable(),
@@ -191,6 +209,8 @@ export const productQuerySchema = paginationQuerySchema.extend({
   search: z.string().trim().max(150).optional(),
   category: z.string().trim().max(180).optional(),
   categoryId: z.string().uuid().optional(),
+  brand: z.string().trim().max(180).optional(),
+  brandId: z.string().uuid().optional(),
   featured: z
     .enum(['true', 'false'])
     .transform((v) => v === 'true')
@@ -348,6 +368,8 @@ export const updateSettingsSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
+export type CreateBrandInput = z.infer<typeof createBrandSchema>;
+export type UpdateBrandInput = z.infer<typeof updateBrandSchema>;
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;

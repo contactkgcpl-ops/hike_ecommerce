@@ -14,6 +14,7 @@ import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { authRouter } from './modules/auth/auth.routes';
 import { customerRouter } from './modules/customer-auth/customerAuth.routes';
 import { publicCategoriesRouter, adminCategoriesRouter } from './modules/categories/categories.routes';
+import { publicBrandsRouter, adminBrandsRouter } from './modules/brands/brands.routes';
 import { publicProductsRouter, adminProductsRouter } from './modules/products/products.routes';
 import { publicBannersRouter, adminBannersRouter } from './modules/banners/banners.routes';
 import { publicOrdersRouter, adminOrdersRouter } from './modules/orders/orders.routes';
@@ -90,6 +91,7 @@ export function createApp() {
   // Public storefront APIs
   v1.use('/products', publicProductsRouter);
   v1.use('/categories', publicCategoriesRouter);
+  v1.use('/brands', publicBrandsRouter);
   v1.use('/banners', publicBannersRouter);
   v1.use('/orders', publicOrdersRouter);
   v1.use('/settings', publicSettingsRouter);
@@ -97,6 +99,7 @@ export function createApp() {
   // Admin protected APIs
   v1.use('/admin/products', adminProductsRouter);
   v1.use('/admin/categories', adminCategoriesRouter);
+  v1.use('/admin/brands', adminBrandsRouter);
   v1.use('/admin/banners', adminBannersRouter);
   v1.use('/admin/orders', adminOrdersRouter);
   v1.use('/admin/customers', adminCustomersRouter);

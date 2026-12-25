@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
 import { usePublicSettings } from '@/hooks/useQueries';
-import type { ApiResponse, CategoryDTO, ProductDTO } from '@hike/shared-types';
+import type { ApiResponse, BrandDTO, CategoryDTO, ProductDTO } from '@hike/shared-types';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { Input, Select, Spinner } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ export function ProductsPage() {
 
   const search = params.get('search') || '';
   const category = params.get('category') || '';
+  const brand = params.get('brand') || '';
   const sort = params.get('sort') || 'newest';
   const page = Math.max(1, Number(params.get('page') || 1));
 
@@ -31,12 +32,18 @@ export function ProductsPage() {
     queryFn: async () => (await api.get<ApiResponse<CategoryDTO[]>>('/categories')).data.data,
   });
 
+  const { data: brands = [] } = useQuery({
+    queryKey: ['public-brands'],
+    queryFn: async () => (await api.get<ApiResponse<BrandDTO[]>>('/brands')).data.data,
+  });
+
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['public-products-list', search, category, sort, page],
+    queryKey: ['public-products-list', search, category, brand, sort, page],
     queryFn: async () => {
       const qs = new URLSearchParams({ page: String(page), limit: '12', sort });
       if (search) qs.set('search', search);
       if (category) qs.set('category', category);
+      if (brand) qs.set('brand', brand);
       const res = await api.get<ApiResponse<ProductDTO[]>>(`/products?${qs.toString()}`);
       return res.data;
     },
@@ -51,23 +58,33 @@ export function ProductsPage() {
       <nav className="text-xs sm:text-sm text-slate-500 flex items-center gap-2 mb-5">
         <Link to="/" className="hover:text-brand-700">Home</Link>
         <span>/</span>
-        <span className="text-slate-900 font-medium">
-          {category
-            ? categories.find((c) => c.slug === category)?.name || 'Products'
-            : sort === 'popular'
-              ? 'Best Sellers'
-              : 'Product Catalog'}
-        </span>
+        {brand ? (
+          <>
+            <Link to="/brands" className="hover:text-brand-700">Brands</Link>
+            <span>/</span>
+            <span className="text-slate-900 font-medium">
+              {brands.find((b) => b.slug === brand)?.name || brand}
+            </span>
+          </>
+        ) : (
+          <span className="text-slate-900 font-medium">
+            {category
+              ? categories.find((c) => c.slug === category)?.name || 'Products'
+              : sort === 'popular'
+                ? 'Best Sellers'
+                : 'Product Catalog'}
+          </span>
+        )}
       </nav>
 
       {/* Title + Inline Filters Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-200">
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 shrink-0">
-          Product Catalog
+          {brand ? `${brands.find((b) => b.slug === brand)?.name || brand} Products` : 'Product Catalog'}
         </h1>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-center gap-2.5 lg:justify-end w-full lg:w-auto">
-          <div className="relative sm:col-span-3 lg:w-64">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 lg:justify-end w-full lg:w-auto">
+          <div className="relative sm:col-span-2 lg:w-56">
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
             <Input
               value={search}
@@ -80,7 +97,7 @@ export function ProductsPage() {
           <Select
             value={category}
             onChange={(e) => updateParam('category', e.target.value)}
-            className="h-10 lg:w-48"
+            className="h-10 lg:w-44"
           >
             <option value="">All Categories</option>
             {categories.map((cat) => (
@@ -90,10 +107,23 @@ export function ProductsPage() {
             ))}
           </Select>
 
+          {brands.length > 0 && (
+            <Select
+              value={brand}
+              onChange={(e) => updateParam('brand', e.target.value)}
+              className="h-10 lg:w-40"
+            >
+              <option value="">All Brands</option>
+              {brands.map((b) => (
+                <option key={b.id} value={b.slug}>{b.name}</option>
+              ))}
+            </Select>
+          )}
+
           <Select
             value={sort}
             onChange={(e) => updateParam('sort', e.target.value)}
-            className="h-10 lg:w-44"
+            className="h-10 lg:w-40"
           >
             <option value="newest">Sort: Newest</option>
             <option value="popular">Sort: Popular</option>
@@ -110,7 +140,7 @@ export function ProductsPage() {
           <SlidersHorizontal className="h-4 w-4 text-slate-400" />
           {meta ? `Showing ${products.length} of ${meta.total} products` : 'Loading products...'}
         </span>
-        {(search || category) && (
+        {(search || category || brand) && (
           <button
             type="button"
             onClick={() => setParams({})}

@@ -105,6 +105,20 @@ export interface ProductSpecDTO {
   displayOrder: number;
 }
 
+export interface BrandDTO {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  logoUrl: string | null;
+  logoPublicId?: string | null;
+  displayOrder: number;
+  isActive: boolean;
+  productCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface ProductDTO {
   id: string;
   supplierId?: string | null;
@@ -114,6 +128,13 @@ export interface ProductDTO {
     name: string;
     slug: string;
   };
+  brandId?: string | null;
+  brand?: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl?: string | null;
+  } | null;
   name: string;
   slug: string;
   sku: string;

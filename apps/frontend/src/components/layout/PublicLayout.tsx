@@ -363,6 +363,7 @@ export function PublicLayout() {
               {[
                 { to: '/', label: 'Home' },
                 { to: '/products', label: 'All Products' },
+                { to: '/brands', label: 'Shop by Brand' },
                 { to: '/products?sort=popular', label: 'Best Sellers' },
                 { to: '/products?sort=newest', label: 'Latest Arrivals' },
               ].map((item) => (
